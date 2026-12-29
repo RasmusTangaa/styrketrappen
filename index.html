@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Styrketrappen</title>
+<meta name="description" content="Styrketræning med egen kropsvægt, trin for trin.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2149b8">
+<link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Styrketrappen"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2)}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2)}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2)}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-700-normal.woff2)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1530);--ink:light-dark(#101a3a,#f1f4ff);--dim:light-dark(#4c577a,#b3bddd);--line:light-dark(#d5dbec,#2b3863);--blue:#2149b8;--soft:light-dark(#e6ecfd,#1a2752);--hot:#ff6a3d;--wood:#e3ab6b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;line-height:1.08;margin:0}
+button{font:600 16px/1.2 Barlow,system-ui,sans-serif;color:inherit;min-height:44px;border:0;border-radius:10px;cursor:pointer;background:var(--soft);padding:10px 16px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.w{max-width:1100px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--blue);color:#fff;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+header h1{font-size:32px}
+#tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0 14px;scrollbar-width:none}
+#tabs button{flex:none;background:#ffffff24;color:#fff}
+#tabs button[aria-pressed=true]{background:#fff;color:#16327f}
+#stage{background:var(--blue);color:#fff}
+#stage .w{position:relative;padding:0}
+#fig{display:block;width:100%;height:clamp(250px,50vw,430px)}
+#play{position:absolute;right:16px;top:4px;background:#ffffff24;color:#fff}
+#key{position:absolute;left:16px;top:14px;font-size:14px}
+#key i{display:inline-block;width:12px;height:12px;border-radius:6px;background:var(--hot);margin-right:6px}
+</style>
+<header><div class="w"><h1>Styrketrappen</h1><div id="tabs" role="group" aria-label="Vælg øvelse"></div></div></header>
+<div id="stage"><div class="w"><svg id="fig" role="img" preserveAspectRatio="xMidYMax meet"></svg><span id="key"><i></i>arbejder mest</span><button id="play">Pause</button></div></div>
+<style>
+main{display:grid;gap:28px;padding-block:22px 36px}
+#info h2{font-size:32px}
+#dose{font-weight:600;margin:6px 0 0}
+#info ul{padding-left:20px;margin:12px 0}#info li{margin:5px 0}
+#next{color:var(--dim);margin:0 0 14px}
+#mine{background:var(--blue);color:#fff;width:100%}#mine[aria-pressed=true]{background:var(--soft);color:var(--ink)}
+#lv{display:grid;gap:8px;margin-top:12px}
+#lv button{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;text-align:left;padding:0;overflow:hidden;background:var(--soft);border:3px solid transparent}
+#lv button[aria-pressed=true]{border-color:var(--hot)}
+#lv svg{display:block;width:96px;height:76px;background:var(--blue)}
+#lv small{display:block;font-size:14px;font-weight:500;color:var(--dim);margin-top:3px}
+#sets{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+#sets button{width:60px;height:60px;font-size:20px;padding:0}#sets button[aria-pressed=true]{background:var(--hot);color:#2a0d02}
+#rest{display:flex;align-items:center;gap:14px;min-height:52px}#clock{font:700 40px/1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+h3{font-size:24px}
+@media(min-width:760px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:44px}#steps{grid-column:2;grid-row:1/3}#log{grid-column:1/-1}}
+#reps{display:flex;align-items:center;gap:12px;margin-top:12px}#reps button{width:48px;height:48px;padding:0;font-size:24px}#reps output{font:700 32px/1 "Barlow Semi Condensed",sans-serif;min-width:40px;text-align:center}
+#week{color:var(--dim);margin:6px 0 0}#rows{list-style:none;padding:0;margin:12px 0}#rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}#rows b{font-weight:600}#rows small{display:block;font-size:15px;color:var(--dim)}#rows button{background:none;color:var(--dim);font-size:15px}
+#bk{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}#file{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}#msg{margin:10px 0 0;color:var(--dim)}
+#how{background:var(--soft);padding-block:28px calc(28px + env(safe-area-inset-bottom,0px))}#how .w{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}#how p{margin:8px 0 0}
+</style>
+<main class="w">
+<section id="info"><h2 id="name"></h2><p id="dose"></p><ul id="cues"></ul><p id="next"></p><button id="mine"></button></section>
+<section id="steps"><h3>Niveauer, fra let til svær</h3><div id="lv"></div></section>
+<section><h3>Dagens sæt</h3><div id="reps"><button id="less" aria-label="Færre gentagelser">−</button><output id="n" aria-live="polite"></output><button id="more" aria-label="Flere gentagelser">+</button><span>gentagelser</span></div><div id="sets"></div><div id="rest"><span id="clock"></span><span id="rl" aria-live="polite"></span><button id="stop" hidden>Stop</button></div></section>
+<section id="log"><h3>Træningslog</h3><p id="week"></p><ul id="rows"></ul><button id="all" hidden>Vis alle</button>
+<div id="bk"><button id="save">Gem sikkerhedskopi</button><button id="load">Hent sikkerhedskopi</button><input id="file" type="file" accept=".json,application/json" tabindex="-1" aria-label="Vælg sikkerhedskopi"></div><p id="msg" role="status">Alt gemmes kun på denne enhed. Tag en sikkerhedskopi en gang imellem.</p></section>
+</main>
+<div id="how"><div class="w">
+<section><h3>Tre dage om ugen</h3><p>Fx mandag, onsdag og fredag. Varm op i 5 minutter med lettere varianter, og tag så de seks øvelser fra venstre mod højre.</p></section>
+<section><h3>Tungt nok, men rent</h3><p>Stop hvert sæt, når du har 1-2 gode gentagelser tilbage. Er næste trin for svært, så sænk kroppen over 3-5 sekunder på det trin, du er på.</p></section>
+<section><h3>Pas på dig selv</h3><p>Stil stolen mod en væg, og test bord og stang, før du hænger i dem. Gør det ondt i et led, så gå et trin ned eller skift øvelse.</p></section>
+</div></div>
+<script>
+{
+const $=i=>document.getElementById(i),G=165,rad=Math.PI/180;
+const mix=(a,b,t)=>a+(b-a)*t,mp=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t)];
+const at=(p,l,deg)=>[p[0]+l*Math.cos(deg*rad),p[1]-l*Math.sin(deg*rad)];
+// To-leddet arm/ben: finder albue eller knæ
+function ik(a,b,l,s){let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,m=2*l-.5;if(d>m){dx*=m/d;dy*=m/d;d=m}const h=Math.sqrt(l*l-d*d/4);return[[a[0]+dx/2+s*dy/d*h,a[1]+dy/2-s*dx/d*h],[a[0]+dx,a[1]+dy]]}
+// Kroppen som lige planke fra fod (eller knæ) til skulder i højden y
+const plank=(f,l,y)=>{const s=(f[1]-y)/(l+50),c=Math.sqrt(1-s*s),q=n=>[f[0]+n*c,f[1]-n*s];return{h:q(l),s:q(l+50)}};
+const DN=[4,11],FW=[14,3],UP=[3,-14];
+const push=(f,hx,o={})=>t=>({...plank(f,80,mix(108,143,t)),f:[f,f],toe:DN,a:[[hx,162],[hx,162]],e:-1,...o});
+const stand=(h0,h1,l0,l1,f,arm,rest={})=>t=>{const h=mp(h0,h1,t),s=at(h,50,mix(l0,l1,t));return{h,s,f:f(t),toe:FW,a:arm(h,s),e:-1,...rest}};
+const hips=(h)=>[[h[0]+7,h[1]-8],[h[0]+7,h[1]-8]],reach=(h,s)=>[[s[0]+53,s[1]+4],[s[0]+53,s[1]+4]];
+const bar=[134,26];
+const pull=t=>{const s=mp([132,80],[112,38],t),h=[s[0]+mix(0,6,t),s[1]+49.6];return{h,s,f:[[h[0]-46,h[1]+30],[h[0]-42,h[1]+34]],toe:[-13,4],a:[bar,bar],e:-1}};
+const pike=(f,p0,p1,hx,toe)=>t=>{const q=mp(p0,p1,t),h=at(f,79,q[0]),s=at(h,50,q[1]);return{h,s,f:[f,f],toe,a:[[hx,162],[hx,162]],e:-1}};
+const bridge=(top,foot,free)=>t=>{const s=[66,155],h=at(s,50,mix(0,top,t));return{h,s,f:[foot,free?at(h,78,mix(28,22,t)):foot],toe:FW,toe2:free?UP:FW,a:[[120,162],[120,162]],e:1}};
+const lie=f=>t=>({h:[112,156],s:[62,156],f:[f(t),f(t)],toe:UP,a:[[116,162],[116,162]],e:1});
+const chair=(x,y=125)=>`<g stroke="#8fb0ff" stroke-width="5" stroke-linecap="round" fill="none"><path d="M${x} ${y}h40M${x+4} ${y}V${G-2}M${x+36} ${y}V${G-2}"/></g>`;
+const chairB=(x,y)=>chair(x,y)+`<path d="M${x+2} ${y}v-46" stroke="#8fb0ff" stroke-width="5" stroke-linecap="round"/>`;
+const hbar=(x,y)=>`<path d="M${x} ${y}V190" stroke="#7d9df0" stroke-width="4" opacity=".55"/><circle cx="${x}" cy="${y}" r="5" fill="#cfdcff"/>`;
+const E=[
+{id:'ben',n:'Ben',hot:'leg',sets:4,rest:150,L:[
+ {n:'Split squat',d:'4 × 5-8 pr. ben',c:['Tag et langt skridt frem, og bliv stående der','Sænk det bageste knæ lige ned mod gulvet','Skub dig op gennem hele den forreste fod'],p:stand([115,88],[112,124],88,82,()=>[[150,158],[75,156]],hips)},
+ {n:'Bulgarsk split squat',d:'4 × 5-8 pr. ben',c:['Læg bagerste vrist på en stol','Sænk hoften, til forreste lår er ca. vandret','Læg vægten på det forreste ben'],bg:chair(38),p:stand([118,86],[108,124],86,74,()=>[[142,158],[66,116]],hips,{toe2:[-13,3]})},
+ {n:'Pistol squat til stol',d:'4 × 5-8 pr. ben',c:['Stå på ét ben foran stolen med det andet strakt frem','Sæt dig langsomt, uden at falde det sidste stykke','Rejs dig på samme ben uden at tage fart'],bg:chairB(52,127),p:stand([116,80],[84,117],86,62,t=>[[120,158],mp([152,144],[161,110],t)],reach,{toe2:UP})},
+ {n:'Fuld pistol squat',d:'4 × 5-8 pr. ben',c:['Hold hele foden i gulvet hele vejen','Stræk armene frem som modvægt','Hold det frie ben fri af gulvet i bunden'],p:stand([116,80],[92,143],86,54,t=>[[120,158],mp([152,144],[170,132],t)],reach,{toe2:UP})}]},
+{id:'pres',n:'Pres',hot:'arm',sets:4,rest:150,L:[
+ {n:'Armbøjning på knæ',d:'4 × 5-8',c:['Hold en lige linje fra knæ til hoved','Før brystet helt ned mod gulvet','Hold albuerne skråt bagud'],p:t=>{const k=[80,158];return{...plank(k,40,mix(108,143,t)),k,f:[[52,132],[52,132]],toe:[-9,-9],a:[[158,162],[158,162]],e:-1}}},
+ {n:'Almindelig armbøjning',d:'4 × 5-8',c:['Spænd mave og baller','Sænk hele kroppen samlet','Stræk armene helt ud i toppen'],p:push([45,152],162)},
+ {n:'Fødderne hævet',d:'4 × 5-8',c:['Sæt tæerne på en stol, der står fast','Undgå at svaje i lænden','Jo højere fødder, jo tungere bliver det'],bg:chair(20),p:push([42,112],165)},
+ {n:'Archer-armbøjning',d:'4 × 5-8 pr. side',c:['Set forfra: hænderne står bredt','Sænk dig ned mod den ene hånd','Hold den anden arm strakt som støtte'],front:1},
+ {n:'Armbøjning på én arm',d:'4 × 5-8 pr. arm',c:['Stil fødderne bredt','Hold hoften så vandret som muligt','Start eventuelt med hånden på et bord'],p:t=>{const o=push([45,152],160)(t);return{...o,a:[o.a[0],[o.h[0]+10,o.h[1]-8]],one:1}}}]},
+{id:'traek',n:'Træk',hot:'arm',sets:4,rest:150,L:[
+ {n:'Vandrette træk',d:'4 × 4-8',c:['Hæng under en lav stang eller et tungt, stabilt bord','Hold kroppen lige som en planke','Træk brystet op til kanten'],bar:[162,88],bg:hbar(162,88),p:t=>({...plank([45,154],80,mix(142,109,t)),f:[[45,154],[45,154]],toe:UP,a:[[162,88],[162,88]],e:1})},
+ {n:'Negative kropshævninger',d:'4 × 3-5, sænk i ca. 5 sekunder',c:['Kom op til toppen med en stol eller et lille hop','Sænk dig så langsomt og jævnt, du kan','Gå helt ned til strakte arme'],nx:'Klar til næste trin, når du kan sænke dig i ca. 10 sekunder, 5 gange.',g:186,bar,bg:hbar(...bar),p:pull,slow:1},
+ {n:'Kropshævninger',d:'4 × 4-8',c:['Start fra strakte arme','Træk skuldrene ned og albuerne mod siden','Få hagen over stangen uden at svinge'],g:186,bar,bg:hbar(...bar),p:pull},
+ {n:'Kropshævninger med vægt',d:'4 × 4-8',c:['Tag en rygsæk på, og spænd den tæt til','Start med 2-3 kg','Læg lidt mere i, når du når 8 i alle sæt'],g:186,bar,bg:hbar(...bar),p:t=>({...pull(t),pack:1})}]},
+{id:'skulder',n:'Skuldre',hot:'arm',sets:3,rest:150,L:[
+ {n:'Pike push-up',d:'3 × 5-8',c:['Skub hoften højt op, så kroppen er et omvendt V','Sænk hovedet skråt frem mod gulvet','Pres dig samme vej tilbage'],p:pike([75,155],[70,-50],[50,-50],160,[7,8])},
+ {n:'Pike med fødderne hævet',d:'3 × 5-8',c:['Sæt fødderne på en stol, der står fast','Hold hoften over skuldrene','Sænk hovedet kontrolleret mod gulvet'],bg:chair(42),p:pike([65,113],[43,-75],[21,-75],142,[6,10])},
+ {n:'Håndstående mod væg',d:'3 × 5-8',c:['Støt hælene mod væggen, og spænd maven','Læg en pude under hovedet i starten','Sænk langsomt. Kan du ikke styre det, så gå et trin ned'],vb:'-25 -45 290 230',bg:'<path d="M151 -60V165" stroke="#8fb0ff" stroke-width="6"/>',p:t=>{const s=[126,mix(109,137,t)],h=[130,s[1]-50];return{h,s,f:[[139,h[1]-78],[139,h[1]-78]],toe:[-3,-14],a:[[125,162],[125,162]],e:-1}}}]},
+{id:'bag',n:'Baglår',hot:'leg',sets:3,rest:90,top:12,L:[
+ {n:'Hoftebro på to ben',d:'3 × 8-12',c:['Sæt fødderne tæt på ballerne','Pres hælene i gulvet, og løft hoften','Klem ballerne sammen i toppen'],p:bridge(28,[146,158])},
+ {n:'Hoftebro på ét ben',d:'3 × 8-12 pr. ben',c:['Stræk det ene ben ud i luften','Hold hoften lige, så den ikke tipper','Hold toppen et øjeblik'],p:bridge(28,[146,158],1)},
+ {n:'Ét ben med foden på stol',d:'3 × 8-12 pr. ben',c:['Sæt hælen på en stol, der står fast','Løft hoften, til kroppen er lige','Sænk langsomt over 3 sekunder'],bg:chair(142),p:t=>{const o=bridge(34,[158,117],1)(t);return{...o,f:[o.f[0],at(o.h,78,mix(52,46,t))]}}}]},
+{id:'mave',n:'Mave',hot:'core',sets:3,rest:90,top:10,L:[
+ {n:'Benløft med bøjede knæ',d:'3 × 6-10',c:['Pres lænden ned i gulvet','Løft knæene op over hoften','Sænk fødderne langsomt igen'],p:lie(t=>mp([156,158],[150,118],t))},
+ {n:'Benløft med strakte ben',d:'3 × 6-10',c:['Hold lænden i gulvet hele tiden','Stop før benene rører gulvet','Svajer lænden, så bøj knæene lidt'],p:lie(t=>at([112,156],79,mix(5,85,t)))},
+ {n:'Hængende benløft',d:'3 × 6-10',c:['Hæng i strakte arme med spændte skuldre','Løft benene til vandret uden at svinge','Start eventuelt med bøjede knæ'],g:186,bar:[132,26],bg:hbar(132,26),p:t=>{const h=[132-4*t,130];return{h,s:[132,80],f:[at(h,79,mix(-96,0,t)),at(h,79,mix(-96,0,t))],vb:0,toe:[mix(12,3,t),mix(5,-13,t)],a:[[132,26],[132,26]],e:-1}}}]}];
+const ln=(p,w,c)=>`<path d="M${p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const dot=(p,r,c)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${c}"/>`;
+function body(o,hot,ghost){
+ const W=ghost?'#6f92ee':'#fff',B=ghost?W:'#a9bff5',H=ghost?W:'#ff6a3d',D=ghost?W:'#d9502a';
+ const leg=i=>{let[k,f]=ik(o.h,o.f[i],40,1);if(o.k){k=o.k;f=o.f[i]}const T=i&&o.toe2||o.toe;const work=hot=='leg'&&!(i&&o.toe2==UP);return ln([k,f,[f[0]+T[0],f[1]+T[1]]],9,i?B:W)+ln([o.h,k],13,work?(i?D:H):i?B:W)};
+ const arm=i=>{const[e,h]=ik(o.s,o.a[i],28,o.e),work=hot=='arm'&&!(i&&o.one);return ln([o.s,e,h],8.5,work?(i?D:H):i?B:W)};
+ const u=[(o.s[0]-o.h[0])/50,(o.s[1]-o.h[1])/50],m=n=>[o.h[0]+u[0]*n,o.h[1]+u[1]*n];
+ const pack=o.pack?`<rect x="-32" y="-46" width="24" height="36" rx="8" fill="#ffd23f" transform="translate(${o.h})"/>`:'';
+ return arm(1)+leg(1)+pack+ln([o.h,o.s],20,W)+(hot=='core'?ln([m(6),m(26)],20,H):'')+leg(0)+dot(m(70),10.5,W)+arm(0)}
+function front(t,ghost){
+ const W=ghost?'#6f92ee':'#fff',B=ghost?W:'#a9bff5',H=ghost?W:'#ff6a3d',c=mix(120,98,t),y=mix(118,142,t),l=[c-18,y],r=[c+18,y];
+ const[a,b]=ik(l,[70,162],28,-1),[p,q]=ik(r,[168,162],28,1);
+ return ln([[c-10,y-6],[112,158]],11,B)+ln([[c+10,y-6],[130,158]],11,B)+ln([r,p,q],8.5,W)+ln([l,r],22,W)+ln([l,a,b],8.5,H)+dot([c,y-17],11,W)}
+function draw(x,l,t,small){
+ const g=l.g||G,vb=l.vb||'0 -5 240 195',one=(k,gh)=>l.front?front(k,gh):body(l.p(k),x.hot,gh);
+ return[vb,`<rect x="-900" y="${g}" width="2000" height="200" fill="#e3ab6b"/><rect x="-900" y="${g}" width="2000" height="4" fill="#c48949"/>${l.bg||''}<g opacity="${small?.7:.5}">${one(l.slow?1:0,1)}</g>${one(t)}${l.bar?`<circle cx="${l.bar[0]}" cy="${l.bar[1]}" r="7" fill="#ffd23f"/>`:''}`]}
+const put=(svg,r)=>{svg.setAttribute('viewBox',r[0]);svg.innerHTML=r[1]};
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('trappe-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('trappe-'+k,JSON.stringify(v));return true}catch{$('msg').textContent='Kunne ikke gemme på denne enhed. Tjek, om browseren er i privat tilstand.';return false}}};
+const today=()=>new Date().toLocaleDateString('sv');
+let mine=ls.get('mine',{}),log=ls.get('log',{}),full=false,reps={},x=E.find(e=>e.id==ls.get('tab'))||E[0],i=0;
+const sets=()=>log[today()]?.[x.id]||[];
+const days=()=>Object.keys(log).filter(d=>log[d][x.id]?.length).sort().reverse();
+const rep=()=>reps[x.id]??=(log[days()[0]]?.[x.id].at(-1)[1]??6);
+const lvl=e=>Math.min(e.L.length-1,Math.max(0,mine[e.id]|0));
+i=lvl(x);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let run=!still,clk=0,last=0;
+const ease=u=>u<.5?2*u*u:1-2*(1-u)**2;
+function pos(){const l=x.L[i];if(l.slow){const c=clk%7;return c<.5?1:c<5.5?1-(c-.5)/5:c<6.2?0:ease((c-6.2)/.8)}
+ const c=clk%4;return c<.4?0:c<1.9?ease((c-.4)/1.5):c<2.4?1:c<3.6?1-ease((c-2.4)/1.2):0}
+const paint=()=>put($('fig'),draw(x,x.L[i],run||clk?pos():x.L[i].slow?0:1));
+function tick(n){if(run){clk+=Math.min(.05,(n-last)/1000);paint()}last=n;requestAnimationFrame(tick)}
+function render(){
+ const l=x.L[i],m=lvl(x),set=x.id in mine;
+ $('tabs').innerHTML=E.map(e=>`<button data-t="${e.id}" aria-pressed="${e==x}">${e.n}</button>`).join('');
+ $('name').textContent=l.n;$('dose').textContent=l.d;$('fig').setAttribute('aria-label','Animeret figur: '+l.n);
+ $('cues').innerHTML=l.c.map(c=>`<li>${c}</li>`).join('');
+ const last=log[days()[0]]?.[x.id]||[],ready=!l.slow&&i<x.L.length-1&&last.length>=x.sets&&last.every(q=>q[0]==i&&q[1]>=(x.top||8));
+ $('next').textContent=ready?'Du ramte målet i alle sæt sidst. Prøv næste trin: '+x.L[i+1].n+'.':i==x.L.length-1?'Øverste trin. Gør den tungere med en rygsæk eller langsommere tempo.':l.nx||`Klar til næste trin, når du kan tage ${x.top||8} rene gentagelser i alle sæt.`;
+ const me=set&&m==i;$('mine').textContent=me?'Dit niveau':'Sæt som mit niveau';$('mine').setAttribute('aria-pressed',me);
+ $('lv').innerHTML=x.L.map((v,k)=>{const r=draw(x,v,v.slow?0:1,1);return`<button data-l="${k}" aria-pressed="${k==i}"><svg viewBox="${r[0]}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${r[1]}</svg><span>${v.n}<small>${set&&k==m?'Dit niveau':'Trin '+(k+1)+' af '+x.L.length}</small></span></button>`}).join('');
+ const S=sets();$('n').textContent=rep();
+ $('sets').innerHTML=Array.from({length:Math.max(x.sets,S.length)},(_,k)=>`<button data-s="${k}" aria-label="Sæt ${k+1}${S[k]?', '+S[k][1]+' gentagelser. Tryk for at fjerne':''}" aria-pressed="${!!S[k]}">${S[k]?S[k][1]:'·'}</button>`).join('');
+ rows();
+ paint()}
+const date=d=>{const[y,m,q]=d.split('-').map(Number);return new Date(y,m-1,q)};
+const fmt=d=>date(d).toLocaleDateString('da-DK',{weekday:'short',day:'numeric',month:'short',...(d.slice(0,4)==today().slice(0,4)?{}:{year:'numeric'})});
+function rows(){
+ const now=date(today()),mon=new Date(now);mon.setDate(now.getDate()-(now.getDay()+6)%7);
+ const w=Object.keys(log).filter(d=>date(d)>=mon&&date(d)<=now).length,D=days();
+ $('week').textContent=w+' af 3 træningsdage i denne uge. Her er '+x.n.toLowerCase()+':';
+ $('rows').innerHTML=D.slice(0,full?undefined:6).map(d=>{const q=log[d][x.id],g=[];for(const[l,n]of q){const t=g.at(-1);t&&t[0]==l?t[1].push(n):g.push([l,[n]])}
+  return`<li><div><b>${fmt(d)}</b>${g.map(([l,n])=>`<small>${x.L[l].n}: ${n.join(', ')}</small>`).join('')}</div><button data-d="${d}" aria-label="Slet ${fmt(d)}">Slet</button></li>`}).join('')||'<li>Ingen træninger endnu. Vælg gentagelser, og tryk på dit første sæt.</li>';
+ $('all').hidden=full||D.length<=6}
+const keep=()=>{const ok=ls.set('log',log);if(ok)navigator.storage?.persist?.().catch(()=>{})};
+const drop=d=>{delete log[d][x.id];if(!Object.keys(log[d]).length)delete log[d]};
+const go=(e,k)=>{x=e;i=k;clk=0;ls.set('tab',e.id);render()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const y=$('tabs').scrollLeft,id=b.dataset.t,n=E.find(v=>v.id==id);go(n,lvl(n));$('tabs').scrollLeft=y;const q=$('tabs').querySelector('[aria-pressed=true]');q.focus({preventScroll:true});q.scrollIntoView({inline:'nearest',block:'nearest'})};
+$('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;go(x,+b.dataset.l);$('lv').children[i].focus({preventScroll:true});$('stage').scrollIntoView({behavior:still?'auto':'smooth',block:'start'})};
+$('play').textContent=run?'Pause':'Afspil';
+$('play').onclick=()=>{run=!run;$('play').textContent=run?'Pause':'Afspil'};
+$('mine').onclick=()=>{mine={...mine,[x.id]:i};ls.set('mine',mine);render()};
+let end=0,rest=null;
+const say=(c,t,s)=>{$('clock').textContent=c;$('rl').textContent=t;$('stop').hidden=!s};
+const idle=()=>say('','Vælg antal, og tryk på et sæt, når det er gjort. Så starter pausen.',false);
+function count(){const s=Math.ceil((end-Date.now())/1000);if(s<=0){clearInterval(rest);say('','Pausen er slut. Klar til næste sæt.',false);navigator.vibrate?.([200,100,200]);return}const c=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!$('stop').hidden)$('clock').textContent=c;else say(c,'pause',true)}
+const step=v=>{reps[x.id]=Math.min(99,Math.max(1,rep()+v));$('n').textContent=reps[x.id]};
+$('less').onclick=()=>step(-1);$('more').onclick=()=>step(1);
+$('sets').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.s,S=[...sets()],d=today(),off=k<S.length;
+ if(off)S.splice(k,1);else S.push([i,rep()]);
+ log[d]={...log[d],[x.id]:S};if(!S.length)drop(d);keep();render();$('sets').children[off?k:S.length-1]?.focus({preventScroll:true});clearInterval(rest);
+ if(off)idle();else if(S.length>=x.sets)say('','Alle sæt er gjort. Videre til næste øvelse.',false);else{end=Date.now()+x.rest*1000;say('','',false);count();rest=setInterval(count,250)}};
+$('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.textContent=='Slet'){b.textContent='Slet helt?';return}drop(b.dataset.d);keep();render()};
+$('all').onclick=()=>{full=true;rows()};
+const tell=t=>$('msg').textContent=t;
+$('save').onclick=async()=>{const name='styrketrappen-'+today()+'.json',f=new File([JSON.stringify({app:'styrketrappen',v:1,mine,log},null,1)],name,{type:'application/json'});
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});tell('Sikkerhedskopien er delt. Tjek, at den ligger, hvor du vil have den.');return}catch(e){if(e.name=='AbortError')return}}
+ const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);tell('Sikkerhedskopien er hentet som '+name+'.')};
+$('load').onclick=()=>$('file').click();
+// Kun kendte øvelser, niveauer og tal slipper igennem
+function read(o){if(o?.app!='styrketrappen')throw 0;const m={},g={};for(const e of E){const ok=l=>Number.isInteger(l)&&l>=0&&l<e.L.length;if(ok(o.mine?.[e.id]))m[e.id]=o.mine[e.id];
+  for(const d in o.log||{}){if(!/^\d{4}-\d\d-\d\d$/.test(d))continue;const q=o.log[d]?.[e.id];if(!Array.isArray(q))continue;const v=q.filter(p=>Array.isArray(p)&&ok(p[0])&&Number.isInteger(p[1])&&p[1]>0&&p[1]<100).slice(0,20).map(p=>[p[0],p[1]]);if(v.length)(g[d]??={})[e.id]=v}}return{m,g}}
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const{m,g}=read(JSON.parse(await f.text()));
+ for(const d in g)for(const k in g[d])if(!(log[d]?.[k]?.length>=g[d][k].length))(log[d]??={})[k]=g[d][k];
+ mine={...mine,...m};ls.set('mine',mine);keep();reps={};i=lvl(x);render();tell('Sikkerhedskopien er hentet ind. Dine nuværende træninger er beholdt.')}catch{tell('Filen er ikke en sikkerhedskopi fra Styrketrappen. Intet er ændret.')}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+$('stop').onclick=()=>{clearInterval(rest);idle()};
+idle();render();requestAnimationFrame(tick);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
